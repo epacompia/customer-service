@@ -1,0 +1,1948 @@
+openapi: 3.0.3
+info:
+  title: BCP Digital Transfers Platform API
+  version: 1.0.0
+  description: >
+    Contrato OpenAPI maestro para la plataforma de microservicios bancarios.
+    Este contrato define clientes, cuentas, movimientos, transferencias,
+    tipo de cambio, calendario bancario, fraude, auditoría y notificaciones.
+
+servers:
+  - url: http://localhost:8080
+    description: Local Gateway
+
+tags:
+  - name: Customers
+  - name: Accounts
+  - name: Transactions
+  - name: Transfers
+  - name: ExchangeRates
+  - name: BusinessCalendar
+  - name: Fraud
+  - name: Notifications
+  - name: Audit
+
+paths:
+  /api/v1/customers:
+    post:
+      tags: [Customers]
+      summary: Registrar cliente
+      operationId: createCustomer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCustomerRequest'
+      responses:
+        '201':
+          description: Cliente creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerResponse'
+        '400':
+          description: Request inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Cliente ya existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/customers/{customerId}:
+    get:
+      tags: [Customers]
+      summary: Consultar cliente por ID
+      operationId: getCustomerById
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+      responses:
+        '200':
+          description: Cliente encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerResponse'
+        '404':
+          description: Cliente no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      tags: [Customers]
+      summary: Actualizar cliente
+      operationId: updateCustomer
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCustomerRequest'
+      responses:
+        '200':
+          description: Cliente actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerResponse'
+        '404':
+          description: Cliente no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/customers/document/{documentType}/{documentNumber}:
+    get:
+      tags: [Customers]
+      summary: Consultar cliente por documento
+      operationId: getCustomerByDocument
+      parameters:
+        - name: documentType
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/DocumentType'
+        - name: documentNumber
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Cliente encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerResponse'
+        '404':
+          description: Cliente no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/customers/{customerId}/contact:
+    patch:
+      tags: [Customers]
+      summary: Actualizar contacto del cliente
+      operationId: patchCustomerContact
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchCustomerContactRequest'
+      responses:
+        '200':
+          description: Contacto actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerResponse'
+        '404':
+          description: Cliente no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/customers/{customerId}/status:
+    patch:
+      tags: [Customers]
+      summary: Cambiar estado del cliente
+      operationId: changeCustomerStatus
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangeCustomerStatusRequest'
+      responses:
+        '200':
+          description: Estado actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerStatusResponse'
+        '404':
+          description: Cliente no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/catalog/countries/name/{countryName}:
+    get:
+      tags: [Customers]
+      summary: Consultar país por nombre
+      operationId: getCountryByName
+      parameters:
+        - name: countryName
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: País encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CountryResponse'
+
+  /api/v1/catalog/countries/code/{code}:
+    get:
+      tags: [Customers]
+      summary: Consultar país por código
+      operationId: getCountryByCode
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+            example: PE
+      responses:
+        '200':
+          description: País encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CountryResponse'
+
+  /api/v1/accounts:
+    post:
+      tags: [Accounts]
+      summary: Crear cuenta bancaria
+      operationId: createAccount
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAccountRequest'
+      responses:
+        '201':
+          description: Cuenta creada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountResponse'
+        '404':
+          description: Cliente no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/accounts/{accountId}:
+    get:
+      tags: [Accounts]
+      summary: Consultar cuenta por ID
+      operationId: getAccountById
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+      responses:
+        '200':
+          description: Cuenta encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountResponse'
+        '404':
+          description: Cuenta no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/accounts/number/{accountNumber}:
+    get:
+      tags: [Accounts]
+      summary: Consultar cuenta por número
+      operationId: getAccountByNumber
+      parameters:
+        - name: accountNumber
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Cuenta encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountResponse'
+        '404':
+          description: Cuenta no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/accounts/customer/{customerId}:
+    get:
+      tags: [Accounts]
+      summary: Listar cuentas por cliente
+      operationId: getAccountsByCustomer
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+      responses:
+        '200':
+          description: Lista de cuentas del cliente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AccountSummaryResponse'
+
+  /api/v1/accounts/customer/{customerId}/summary:
+    get:
+      tags: [Accounts]
+      summary: Obtener resumen de cuentas y saldos por cliente
+      operationId: getAccountSummaryByCustomer
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+      responses:
+        '200':
+          description: Resumen del cliente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerAccountSummaryResponse'
+
+  /api/v1/accounts/{accountId}/status:
+    patch:
+      tags: [Accounts]
+      summary: Cambiar estado de cuenta
+      operationId: changeAccountStatus
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangeAccountStatusRequest'
+      responses:
+        '200':
+          description: Estado actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountStatusResponse'
+
+  /api/v1/accounts/{accountId}/freeze:
+    patch:
+      tags: [Accounts]
+      summary: Congelar cuenta
+      operationId: freezeAccount
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+      responses:
+        '200':
+          description: Cuenta congelada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountStatusResponse'
+
+  /api/v1/accounts/{accountId}/unfreeze:
+    patch:
+      tags: [Accounts]
+      summary: Descongelar cuenta
+      operationId: unfreezeAccount
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+      responses:
+        '200':
+          description: Cuenta descongelada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountStatusResponse'
+
+  /api/v1/transactions/deposits:
+    post:
+      tags: [Transactions]
+      summary: Registrar depósito
+      operationId: createDeposit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DepositRequest'
+      responses:
+        '201':
+          description: Depósito registrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionResponse'
+
+  /api/v1/transactions/withdrawals:
+    post:
+      tags: [Transactions]
+      summary: Registrar retiro
+      operationId: createWithdrawal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WithdrawalRequest'
+      responses:
+        '201':
+          description: Retiro registrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionResponse'
+
+  /api/v1/transactions/internal-transfer:
+    post:
+      tags: [Transactions]
+      summary: Registrar transferencia contable interna
+      operationId: createInternalTransfer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InternalTransferRequest'
+      responses:
+        '201':
+          description: Transferencia interna registrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InternalTransferResponse'
+
+  /api/v1/transactions/{operationId}:
+    get:
+      tags: [Transactions]
+      summary: Consultar movimiento por operationId
+      operationId: getTransactionByOperationId
+      parameters:
+        - $ref: '#/components/parameters/OperationId'
+      responses:
+        '200':
+          description: Movimiento encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionDetailResponse'
+
+  /api/v1/transactions/account/{accountId}:
+    get:
+      tags: [Transactions]
+      summary: Listar movimientos por cuenta
+      operationId: getTransactionsByAccount
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+      responses:
+        '200':
+          description: Lista de movimientos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TransactionResponse'
+
+  /api/v1/transactions/account/{accountId}/range:
+    get:
+      tags: [Transactions]
+      summary: Listar movimientos por rango de fechas
+      operationId: getTransactionsByAccountAndRange
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Lista de movimientos filtrados
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TransactionResponse'
+
+  /api/v1/transactions/{operationId}/reversal:
+    post:
+      tags: [Transactions]
+      summary: Revertir movimiento
+      operationId: reverseTransaction
+      parameters:
+        - $ref: '#/components/parameters/OperationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReversalRequest'
+      responses:
+        '201':
+          description: Reversa registrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionResponse'
+
+  /api/v1/exchange-rates/{base}:
+    get:
+      tags: [ExchangeRates]
+      summary: Consultar tasas por moneda base
+      operationId: getRatesByBase
+      parameters:
+        - name: base
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [PEN, USD]
+      responses:
+        '200':
+          description: Tasas encontradas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExchangeRatesByBaseResponse'
+
+  /api/v1/exchange-rates/{base}/{target}:
+    get:
+      tags: [ExchangeRates]
+      summary: Consultar tasa por par
+      operationId: getRateByPair
+      parameters:
+        - name: base
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [PEN, USD]
+        - name: target
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [PEN, USD]
+      responses:
+        '200':
+          description: Tasa encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExchangeRateResponse'
+
+  /api/v1/exchange-rates/convert:
+    post:
+      tags: [ExchangeRates]
+      summary: Convertir monto
+      operationId: convertAmount
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConvertAmountRequest'
+      responses:
+        '200':
+          description: Conversión realizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConvertAmountResponse'
+
+  /api/v1/exchange-rates/history/{base}/{target}:
+    get:
+      tags: [ExchangeRates]
+      summary: Consultar histórico simple de tasa
+      operationId: getRateHistory
+      parameters:
+        - name: base
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: target
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Histórico encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExchangeRateHistoryResponse'
+
+  /api/v1/exchange-rates/cache/refresh:
+    post:
+      tags: [ExchangeRates]
+      summary: Refrescar caché de tasas
+      operationId: refreshRatesCache
+      responses:
+        '200':
+          description: Caché refrescada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CacheRefreshResponse'
+
+  /api/v1/business-calendar/holidays/{year}/{countryCode}:
+    get:
+      tags: [BusinessCalendar]
+      summary: Consultar feriados
+      operationId: getHolidays
+      parameters:
+        - name: year
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: countryCode
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Feriados encontrados
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HolidayResponse'
+
+  /api/v1/business-calendar/is-business-day:
+    get:
+      tags: [BusinessCalendar]
+      summary: Validar día hábil
+      operationId: isBusinessDay
+      parameters:
+        - name: date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: country
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Resultado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BusinessDayValidationResponse'
+
+  /api/v1/business-calendar/next-business-day:
+    get:
+      tags: [BusinessCalendar]
+      summary: Obtener siguiente día hábil
+      operationId: getNextBusinessDay
+      parameters:
+        - name: date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: country
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Siguiente día hábil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NextBusinessDayResponse'
+
+  /api/v1/business-calendar/upcoming-business-days:
+    get:
+      tags: [BusinessCalendar]
+      summary: Obtener próximos días hábiles
+      operationId: getUpcomingBusinessDays
+      parameters:
+        - name: start
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: country
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Lista de días hábiles
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpcomingBusinessDaysResponse'
+
+  /api/v1/business-calendar/cache/refresh:
+    post:
+      tags: [BusinessCalendar]
+      summary: Refrescar caché de feriados
+      operationId: refreshHolidayCache
+      responses:
+        '200':
+          description: Caché refrescada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CacheRefreshResponse'
+
+  /api/v1/transfers:
+    post:
+      tags: [Transfers]
+      summary: Crear transferencia inmediata
+      operationId: createImmediateTransfer
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTransferRequest'
+      responses:
+        '201':
+          description: Transferencia creada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransferResponse'
+        '400':
+          description: Error funcional o técnico
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/transfers/scheduled:
+    post:
+      tags: [Transfers]
+      summary: Crear transferencia programada
+      operationId: createScheduledTransfer
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateScheduledTransferRequest'
+      responses:
+        '201':
+          description: Transferencia programada creada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransferResponse'
+
+  /api/v1/transfers/{operationId}:
+    get:
+      tags: [Transfers]
+      summary: Consultar transferencia por operationId
+      operationId: getTransferByOperationId
+      parameters:
+        - $ref: '#/components/parameters/OperationId'
+      responses:
+        '200':
+          description: Transferencia encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransferResponse'
+
+  /api/v1/transfers/customer/{customerId}:
+    get:
+      tags: [Transfers]
+      summary: Listar transferencias por cliente
+      operationId: getTransfersByCustomer
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/TransferStatus'
+      responses:
+        '200':
+          description: Lista de transferencias
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TransferResponse'
+
+  /api/v1/transfers/{operationId}/cancel:
+    patch:
+      tags: [Transfers]
+      summary: Cancelar transferencia programada
+      operationId: cancelTransfer
+      parameters:
+        - $ref: '#/components/parameters/OperationId'
+      responses:
+        '200':
+          description: Transferencia cancelada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransferResponse'
+
+  /api/v1/transfers/{operationId}/release:
+    patch:
+      tags: [Transfers]
+      summary: Liberar transferencia retenida
+      operationId: releaseTransfer
+      parameters:
+        - $ref: '#/components/parameters/OperationId'
+      responses:
+        '200':
+          description: Transferencia liberada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransferResponse'
+
+  /internal/jobs/scheduled-transfers/execute:
+    post:
+      tags: [Transfers]
+      summary: Ejecutar transferencias programadas
+      operationId: executeScheduledTransfers
+      responses:
+        '200':
+          description: Ejecución completada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScheduledTransferExecutionResponse'
+
+  /api/v1/fraud-evaluations:
+    post:
+      tags: [Fraud]
+      summary: Evaluar fraude
+      operationId: evaluateFraud
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FraudEvaluationRequest'
+      responses:
+        '200':
+          description: Evaluación realizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FraudEvaluationResponse'
+
+  /api/v1/fraud-evaluations/{evaluationId}:
+    get:
+      tags: [Fraud]
+      summary: Consultar evaluación antifraude
+      operationId: getFraudEvaluation
+      parameters:
+        - name: evaluationId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Evaluación encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FraudEvaluationResponse'
+
+  /api/v1/fraud-alerts:
+    get:
+      tags: [Fraud]
+      summary: Listar alertas antifraude
+      operationId: getFraudAlerts
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            example: OPEN
+      responses:
+        '200':
+          description: Lista de alertas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FraudAlertResponse'
+
+  /api/v1/fraud-alerts/{alertId}/decision:
+    patch:
+      tags: [Fraud]
+      summary: Cambiar decisión manual de alerta
+      operationId: decideFraudAlert
+      parameters:
+        - name: alertId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FraudAlertDecisionRequest'
+      responses:
+        '200':
+          description: Decisión actualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FraudAlertResponse'
+
+  /api/v1/notifications:
+    post:
+      tags: [Notifications]
+      summary: Enviar notificación
+      operationId: sendNotification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationRequest'
+      responses:
+        '201':
+          description: Notificación registrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationResponse'
+
+  /api/v1/notifications/{notificationId}:
+    get:
+      tags: [Notifications]
+      summary: Consultar notificación por ID
+      operationId: getNotificationById
+      parameters:
+        - name: notificationId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Notificación encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationResponse'
+
+  /api/v1/notifications/{notificationId}/retry:
+    post:
+      tags: [Notifications]
+      summary: Reintentar notificación fallida
+      operationId: retryNotification
+      parameters:
+        - name: notificationId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Reintento ejecutado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationResponse'
+
+  /api/v1/notifications/operation/{operationId}:
+    get:
+      tags: [Notifications]
+      summary: Listar notificaciones por operación
+      operationId: getNotificationsByOperation
+      parameters:
+        - $ref: '#/components/parameters/OperationId'
+      responses:
+        '200':
+          description: Lista de notificaciones
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NotificationResponse'
+
+  /api/v1/notifications/customer/{customerId}:
+    get:
+      tags: [Notifications]
+      summary: Listar notificaciones por cliente
+      operationId: getNotificationsByCustomer
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+      responses:
+        '200':
+          description: Lista de notificaciones
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NotificationResponse'
+
+  /api/v1/audit-records:
+    post:
+      tags: [Audit]
+      summary: Registrar auditoría
+      operationId: createAuditRecord
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuditRecordRequest'
+      responses:
+        '201':
+          description: Auditoría registrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditRecordResponse'
+
+  /api/v1/audit-records/{operationId}:
+    get:
+      tags: [Audit]
+      summary: Consultar auditoría por operación
+      operationId: getAuditByOperation
+      parameters:
+        - $ref: '#/components/parameters/OperationId'
+      responses:
+        '200':
+          description: Lista de auditorías
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AuditRecordResponse'
+
+  /api/v1/audit-records/correlation/{correlationId}:
+    get:
+      tags: [Audit]
+      summary: Consultar auditoría por correlation id
+      operationId: getAuditByCorrelationId
+      parameters:
+        - $ref: '#/components/parameters/CorrelationIdPath'
+      responses:
+        '200':
+          description: Lista de auditorías
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AuditRecordResponse'
+
+  /api/v1/audit-records/actor/{actorId}:
+    get:
+      tags: [Audit]
+      summary: Consultar auditoría por actor
+      operationId: getAuditByActor
+      parameters:
+        - name: actorId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Lista de auditorías
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AuditRecordResponse'
+
+  /api/v1/audit-records/search:
+    get:
+      tags: [Audit]
+      summary: Consultar auditoría por rango
+      operationId: searchAudit
+      parameters:
+        - name: from
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: action
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Lista de auditorías
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AuditRecordResponse'
+
+components:
+  parameters:
+    CustomerId:
+      name: customerId
+      in: path
+      required: true
+      schema:
+        type: string
+        example: CUS-000001
+
+    AccountId:
+      name: accountId
+      in: path
+      required: true
+      schema:
+        type: string
+        example: ACC-000001
+
+    OperationId:
+      name: operationId
+      in: path
+      required: true
+      schema:
+        type: string
+        example: TRX-000001
+
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        example: 550e8400-e29b-41d4-a716-446655440000
+
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema:
+        type: string
+        example: 550e8400-e29b-41d4-a716-446655440001
+
+    CorrelationIdPath:
+      name: correlationId
+      in: path
+      required: true
+      schema:
+        type: string
+        example: 550e8400-e29b-41d4-a716-446655440001
+
+  schemas:
+    DocumentType:
+      type: string
+      enum: [DNI, CE, PASSPORT]
+
+    CustomerSegment:
+      type: string
+      enum: [STANDARD, PREMIUM]
+
+    CustomerStatus:
+      type: string
+      enum: [ACTIVE, INACTIVE, BLOCKED]
+
+    AccountType:
+      type: string
+      enum: [SAVINGS, CHECKING]
+
+    Currency:
+      type: string
+      enum: [PEN, USD]
+
+    AccountStatus:
+      type: string
+      enum: [ACTIVE, BLOCKED, FROZEN, CLOSED]
+
+    TransferStatus:
+      type: string
+      enum: [PENDING, COMPLETED, FAILED, SCHEDULED, ON_HOLD, CANCELLED, REJECTED]
+
+    CreateCustomerRequest:
+      type: object
+      required:
+        - documentType
+        - documentNumber
+        - firstName
+        - lastName
+        - email
+        - phone
+        - residenceCountry
+        - segment
+      properties:
+        documentType:
+          $ref: '#/components/schemas/DocumentType'
+        documentNumber:
+          type: string
+          example: "12345678"
+        firstName:
+          type: string
+          example: Juan
+        lastName:
+          type: string
+          example: Perez
+        email:
+          type: string
+          format: email
+          example: juan.perez@example.com
+        phone:
+          type: string
+          example: "999888777"
+        residenceCountry:
+          type: string
+          example: PE
+        segment:
+          $ref: '#/components/schemas/CustomerSegment'
+
+    UpdateCustomerRequest:
+      type: object
+      required: [email, phone, segment]
+      properties:
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        segment:
+          $ref: '#/components/schemas/CustomerSegment'
+
+    PatchCustomerContactRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+
+    ChangeCustomerStatusRequest:
+      type: object
+      required: [status, reason]
+      properties:
+        status:
+          $ref: '#/components/schemas/CustomerStatus'
+        reason:
+          type: string
+          example: KYC_PENDING
+
+    CustomerResponse:
+      type: object
+      properties:
+        customerId:
+          type: string
+          example: CUS-000001
+        documentType:
+          $ref: '#/components/schemas/DocumentType'
+        documentNumber:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        residenceCountry:
+          type: string
+        segment:
+          $ref: '#/components/schemas/CustomerSegment'
+        status:
+          $ref: '#/components/schemas/CustomerStatus'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    CustomerStatusResponse:
+      type: object
+      properties:
+        customerId:
+          type: string
+        status:
+          $ref: '#/components/schemas/CustomerStatus'
+        updatedAt:
+          type: string
+          format: date-time
+
+    CountryResponse:
+      type: object
+      properties:
+        name:
+          type: string
+          example: Peru
+        code:
+          type: string
+          example: PE
+        capital:
+          type: string
+          example: Lima
+        currencies:
+          type: array
+          items:
+            type: string
+          example: [PEN]
+
+    CreateAccountRequest:
+      type: object
+      required: [customerId, accountType, currency]
+      properties:
+        customerId:
+          type: string
+        accountType:
+          $ref: '#/components/schemas/AccountType'
+        currency:
+          $ref: '#/components/schemas/Currency'
+
+    AccountResponse:
+      type: object
+      properties:
+        accountId:
+          type: string
+        accountNumber:
+          type: string
+        customerId:
+          type: string
+        accountType:
+          $ref: '#/components/schemas/AccountType'
+        currency:
+          $ref: '#/components/schemas/Currency'
+        availableBalance:
+          type: number
+          format: double
+        status:
+          $ref: '#/components/schemas/AccountStatus'
+        createdAt:
+          type: string
+          format: date-time
+
+    AccountSummaryResponse:
+      type: object
+      properties:
+        accountId:
+          type: string
+        accountNumber:
+          type: string
+        currency:
+          $ref: '#/components/schemas/Currency'
+        accountType:
+          $ref: '#/components/schemas/AccountType'
+        availableBalance:
+          type: number
+          format: double
+        status:
+          $ref: '#/components/schemas/AccountStatus'
+
+    BalanceByCurrency:
+      type: object
+      properties:
+        currency:
+          $ref: '#/components/schemas/Currency'
+        totalBalance:
+          type: number
+          format: double
+
+    CustomerAccountSummaryResponse:
+      type: object
+      properties:
+        customerId:
+          type: string
+        totalAccounts:
+          type: integer
+        activeAccounts:
+          type: integer
+        balances:
+          type: array
+          items:
+            $ref: '#/components/schemas/BalanceByCurrency'
+
+    ChangeAccountStatusRequest:
+      type: object
+      required: [status, reason]
+      properties:
+        status:
+          $ref: '#/components/schemas/AccountStatus'
+        reason:
+          type: string
+
+    AccountStatusResponse:
+      type: object
+      properties:
+        accountId:
+          type: string
+        status:
+          $ref: '#/components/schemas/AccountStatus'
+        updatedAt:
+          type: string
+          format: date-time
+
+    DepositRequest:
+      type: object
+      required: [accountId, amount, currency]
+      properties:
+        accountId:
+          type: string
+        amount:
+          type: number
+          format: double
+          example: 100.00
+        currency:
+          $ref: '#/components/schemas/Currency'
+        description:
+          type: string
+
+    WithdrawalRequest:
+      type: object
+      required: [accountId, amount, currency]
+      properties:
+        accountId:
+          type: string
+        amount:
+          type: number
+          format: double
+        currency:
+          $ref: '#/components/schemas/Currency'
+        description:
+          type: string
+
+    InternalTransferRequest:
+      type: object
+      required: [sourceAccountId, destinationAccountId, amount, currency]
+      properties:
+        sourceAccountId:
+          type: string
+        destinationAccountId:
+          type: string
+        amount:
+          type: number
+          format: double
+        currency:
+          $ref: '#/components/schemas/Currency'
+        description:
+          type: string
+
+    TransactionResponse:
+      type: object
+      properties:
+        operationId:
+          type: string
+        accountId:
+          type: string
+        transactionType:
+          type: string
+          enum: [DEPOSIT, WITHDRAWAL, TRANSFER_DEBIT, TRANSFER_CREDIT, REVERSAL]
+        amount:
+          type: number
+          format: double
+        currency:
+          $ref: '#/components/schemas/Currency'
+        status:
+          type: string
+          enum: [COMPLETED, FAILED]
+        createdAt:
+          type: string
+          format: date-time
+
+    InternalTransferResponse:
+      type: object
+      properties:
+        operationId:
+          type: string
+        sourceAccountId:
+          type: string
+        destinationAccountId:
+          type: string
+        amount:
+          type: number
+          format: double
+        currency:
+          $ref: '#/components/schemas/Currency'
+        status:
+          type: string
+          enum: [COMPLETED, FAILED]
+        createdAt:
+          type: string
+          format: date-time
+
+    TransactionDetailResponse:
+      type: object
+      properties:
+        operationId:
+          type: string
+        transactions:
+          type: array
+          items:
+            $ref: '#/components/schemas/TransactionResponse'
+
+    ReversalRequest:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          example: REVERSAL_REQUESTED
+
+    ExchangeRatesByBaseResponse:
+      type: object
+      properties:
+        base:
+          type: string
+        provider:
+          type: string
+        retrievedAt:
+          type: string
+          format: date-time
+        rates:
+          type: object
+          additionalProperties:
+            type: number
+            format: double
+
+    ExchangeRateResponse:
+      type: object
+      properties:
+        base:
+          type: string
+        target:
+          type: string
+        rate:
+          type: number
+          format: double
+        provider:
+          type: string
+        retrievedAt:
+          type: string
+          format: date-time
+
+    ConvertAmountRequest:
+      type: object
+      required: [sourceCurrency, targetCurrency, amount]
+      properties:
+        sourceCurrency:
+          $ref: '#/components/schemas/Currency'
+        targetCurrency:
+          $ref: '#/components/schemas/Currency'
+        amount:
+          type: number
+          format: double
+
+    ConvertAmountResponse:
+      type: object
+      properties:
+        sourceAmount:
+          type: number
+          format: double
+        sourceCurrency:
+          $ref: '#/components/schemas/Currency'
+        targetAmount:
+          type: number
+          format: double
+        targetCurrency:
+          $ref: '#/components/schemas/Currency'
+        rate:
+          type: number
+          format: double
+
+    ExchangeRateHistoryResponse:
+      type: object
+      properties:
+        base:
+          type: string
+        target:
+          type: string
+        date:
+          type: string
+          format: date
+        rate:
+          type: number
+          format: double
+        source:
+          type: string
+          example: INTERNAL_SNAPSHOT
+
+    CacheRefreshResponse:
+      type: object
+      properties:
+        refreshed:
+          type: boolean
+          example: true
+        refreshedAt:
+          type: string
+          format: date-time
+
+    HolidayResponse:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        localName:
+          type: string
+        name:
+          type: string
+        countryCode:
+          type: string
+
+    BusinessDayValidationResponse:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        country:
+          type: string
+        businessDay:
+          type: boolean
+
+    NextBusinessDayResponse:
+      type: object
+      properties:
+        requestedDate:
+          type: string
+          format: date
+        nextBusinessDay:
+          type: string
+          format: date
+        country:
+          type: string
+
+    UpcomingBusinessDaysResponse:
+      type: object
+      properties:
+        start:
+          type: string
+          format: date
+        country:
+          type: string
+        days:
+          type: array
+          items:
+            type: string
+            format: date
+
+    CreateTransferRequest:
+      type: object
+      required:
+        - customerId
+        - sourceAccountId
+        - destinationAccountId
+        - amount
+        - sourceCurrency
+        - destinationCurrency
+      properties:
+        customerId:
+          type: string
+        sourceAccountId:
+          type: string
+        destinationAccountId:
+          type: string
+        amount:
+          type: number
+          format: double
+          example: 100.00
+        sourceCurrency:
+          $ref: '#/components/schemas/Currency'
+        destinationCurrency:
+          $ref: '#/components/schemas/Currency'
+        description:
+          type: string
+
+    CreateScheduledTransferRequest:
+      allOf:
+        - $ref: '#/components/schemas/CreateTransferRequest'
+        - type: object
+          required: [requestedExecutionDate]
+          properties:
+            requestedExecutionDate:
+              type: string
+              format: date
+
+    TransferResponse:
+      type: object
+      properties:
+        operationId:
+          type: string
+        customerId:
+          type: string
+        sourceAccountId:
+          type: string
+        destinationAccountId:
+          type: string
+        sourceAmount:
+          type: number
+          format: double
+        sourceCurrency:
+          $ref: '#/components/schemas/Currency'
+        destinationAmount:
+          type: number
+          format: double
+        destinationCurrency:
+          $ref: '#/components/schemas/Currency'
+        exchangeRate:
+          type: number
+          format: double
+        status:
+          $ref: '#/components/schemas/TransferStatus'
+        requestedExecutionDate:
+          type: string
+          format: date
+          nullable: true
+        effectiveExecutionDate:
+          type: string
+          format: date
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    ScheduledTransferExecutionResponse:
+      type: object
+      properties:
+        processedCount:
+          type: integer
+        successCount:
+          type: integer
+        failedCount:
+          type: integer
+        executedAt:
+          type: string
+          format: date-time
+
+    FraudEvaluationRequest:
+      type: object
+      required: [customerId, accountId, amount, currency, transactionHour, recentTransfers]
+      properties:
+        customerId:
+          type: string
+        accountId:
+          type: string
+        amount:
+          type: number
+          format: double
+        currency:
+          $ref: '#/components/schemas/Currency'
+        transactionHour:
+          type: integer
+        recentTransfers:
+          type: integer
+
+    FraudEvaluationResponse:
+      type: object
+      properties:
+        evaluationId:
+          type: string
+        score:
+          type: integer
+        decision:
+          type: string
+          enum: [APPROVE, ON_HOLD, REJECT]
+        reasons:
+          type: array
+          items:
+            type: string
+
+    FraudAlertResponse:
+      type: object
+      properties:
+        alertId:
+          type: string
+        evaluationId:
+          type: string
+        status:
+          type: string
+        decision:
+          type: string
+        severity:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    FraudAlertDecisionRequest:
+      type: object
+      required: [decision, comment]
+      properties:
+        decision:
+          type: string
+          enum: [APPROVE, REJECT]
+        comment:
+          type: string
+
+    NotificationRequest:
+      type: object
+      required: [customerId, operationId, channel, recipient, subject, message]
+      properties:
+        customerId:
+          type: string
+        operationId:
+          type: string
+        channel:
+          type: string
+          enum: [EMAIL]
+        recipient:
+          type: string
+        subject:
+          type: string
+        message:
+          type: string
+
+    NotificationResponse:
+      type: object
+      properties:
+        notificationId:
+          type: string
+        customerId:
+          type: string
+        operationId:
+          type: string
+        channel:
+          type: string
+        recipient:
+          type: string
+        status:
+          type: string
+          enum: [PENDING, SENT, FAILED]
+        createdAt:
+          type: string
+          format: date-time
+
+    AuditRecordRequest:
+      type: object
+      required: [actor, action, resource, result, correlationId]
+      properties:
+        actor:
+          type: string
+        action:
+          type: string
+        resource:
+          type: string
+        result:
+          type: string
+        correlationId:
+          type: string
+        operationId:
+          type: string
+          nullable: true
+        metadata:
+          type: object
+          additionalProperties: true
+
+    AuditRecordResponse:
+      type: object
+      properties:
+        auditId:
+          type: string
+        actor:
+          type: string
+        action:
+          type: string
+        resource:
+          type: string
+        result:
+          type: string
+        correlationId:
+          type: string
+        operationId:
+          type: string
+          nullable: true
+        metadata:
+          type: object
+          additionalProperties: true
+        createdAt:
+          type: string
+          format: date-time
+
+    ErrorResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          example: CUSTOMER_NOT_FOUND
+        message:
+          type: string
+          example: Cliente no encontrado
+        correlationId:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
